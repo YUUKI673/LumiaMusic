@@ -1,4 +1,3 @@
-
 name: Build Lumia Music APK
 
 on:
@@ -32,18 +31,22 @@ jobs:
         run: |
           sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }; mavenCentral()|g' LumiaMusic/settings.gradle.kts
 
-      - name: Use compatible Cloudy version
+      - name: Configure project
         run: |
           sed -i 's/com.github.skydoves:cloudy:0.7.1/com.github.skydoves:cloudy:0.6.1/g' LumiaMusic/app/build.gradle.kts
-
-      - name: Update Android SDK
-        run: |
           sed -i 's/compileSdk *= *35/compileSdk = 36/' LumiaMusic/app/build.gradle.kts
+          sed -i '/kotlinOptions { jvmTarget = "17" }/d' LumiaMusic/app/build.gradle.kts
 
-      - name: Fix Java and Kotlin targets
-        run: |
           sed -i '/android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' LumiaMusic/app/build.gradle.kts
-          sed -i '/buildFeatures { compose = true }/a\    kotlinOptions { jvmTarget = "17" }' LumiaMusic/app/build.gradle.kts
+
+          cat >> LumiaMusic/app/build.gradle.kts <<'EOF'
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+EOF
 
       - name: Build debug APK
         working-directory: LumiaMusic
