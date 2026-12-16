@@ -32,6 +32,10 @@ jobs:
         run: |
           sed -i 's/com.github.skydoves:cloudy:0.7.1/com.github.skydoves:cloudy:0.6.1/g' LumiaMusic/app/build.gradle.kts
 
+      - name: Update Android SDK
+        run: |
+          sed -i 's/compileSdk *= *35/compileSdk = 36/' LumiaMusic/app/build.gradle.kts
+
       - name: Build debug APK
         working-directory: LumiaMusic
         run: gradle --no-daemon :app:assembleDebug
