@@ -28,6 +28,10 @@ jobs:
       - name: Extract Liquid Glass project
         run: unzip -o LumiaMusic-LiquidGlass-CloudBuild.zip
 
+      - name: Add Maven Central mirror
+        run: |
+          sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }; mavenCentral()|g' LumiaMusic/settings.gradle.kts
+
       - name: Use compatible Cloudy version
         run: |
           sed -i 's/com.github.skydoves:cloudy:0.7.1/com.github.skydoves:cloudy:0.6.1/g' LumiaMusic/app/build.gradle.kts
