@@ -4,12 +4,12 @@ name: Build Lumia Music APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -25,31 +25,18 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Extract Liquid Glass project
+      - name: Extract project
         run: unzip -o LumiaMusic-LiquidGlass-CloudBuild.zip
-
-      - name: Add Maven Central mirror
-        run: |
-          sed -i 's|mavenCentral()|maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") }; mavenCentral()|g' LumiaMusic/settings.gradle.kts
 
       - name: Configure project
         run: |
           sed -i 's/com.github.skydoves:cloudy:0.7.1/com.github.skydoves:cloudy:0.6.1/g' LumiaMusic/app/build.gradle.kts
           sed -i 's/compileSdk *= *35/compileSdk = 36/' LumiaMusic/app/build.gradle.kts
           sed -i '/kotlinOptions { jvmTarget = "17" }/d' LumiaMusic/app/build.gradle.kts
-
           sed -i '/android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' LumiaMusic/app/build.gradle.kts
+          printf '\nkotlin {\n    compilerOptions {\n        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)\n    }\n}\n' >> LumiaMusic/app/build.gradle.kts
 
-          cat >> LumiaMusic/app/build.gradle.kts <<'EOF'
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-EOF
-
-      - name: Build debug APK
+      - name: Build APK
         working-directory: LumiaMusic
         run: gradle --no-daemon :app:assembleDebug
 
